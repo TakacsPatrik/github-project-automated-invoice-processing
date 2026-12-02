@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="hu">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Automated Invoice Processing & Accounting Integrator</title>
-  <meta name="description" content="Google Colab-szerű, cellákra bontott egyoldalas HTML sablon." />
+  <meta name="description" content="Automated PDF telecom invoice parser, TESZOR mapper, and Streamlit web app project page" />
   <style>
     :root{
       --bg: #0b0f17;
@@ -27,9 +27,6 @@
     .top{width:min(1100px,94vw);margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 0}
     .dot{width:10px;height:10px;border-radius:999px;background:var(--accent)}
     .title{font-weight:700;color:var(--text)}
-    .actions{margin-left:auto;display:flex;gap:10px}
-    .btn{border:1px solid rgba(148,163,184,.25);padding:8px 12px;border-radius:10px;background:var(--paper-light);color:var(--text);text-decoration:none}
-    .btn:hover{background:var(--paper-lighter)}
 
     .container{width:min(1100px,94vw);margin:24px auto}
     .notebook{display:grid;gap:18px}
@@ -40,31 +37,31 @@
       border:1px solid rgba(148,163,184,.25);
       border-radius:var(--radius);
       box-shadow:var(--shadow);
-      overflow:hidden; /* biztosítja a mindkét oldali lekerekítést */
+      overflow:hidden;
     }
     .gutter{
       border-right:1px solid rgba(148,163,184,.15);
       background:var(--paper-light);
       padding:16px 12px;
-      display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between
+      display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:10px;
     }
     .prompt{font-family:var(--mono);font-size:13px;color:var(--muted)}
-    .label{font-size:12px;color:var(--muted);border:1px solid rgba(148,163,184,.25);padding:4px 8px;border-radius:8px;background:var(--paper-lighter)}
-    .content{padding:20px}
+    .label{font-size:12px;color:var(--muted);border:1px solid rgba(148,163,184,.25);padding:4px 8px;border-radius:8px;background:var(--paper-lighter);text-align:center;width:100%;}
+    .content{padding:20px 24px}
 
-    .content h1{font-size:26px;margin:0 0 10px;color:var(--text)}
-    .content h2{font-size:22px;margin:22px 0 8px;color:var(--text)}
-    .content h3{font-size:18px;margin:18px 0 6px;color:var(--text)}
-    .content p{margin:0 0 10px;line-height:1.6;color:var(--text)}
-    .content ul{margin:0 0 10px 1.2rem}
-    .content code{font-family:var(--mono);background:var(--paper-light);border:1px solid rgba(148,163,184,.25);padding:.1rem .35rem;border-radius:6px;color:var(--accent)}
+    .content h1{font-size:26px;margin:0 0 16px;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:10px;}
+    .content h2{font-size:20px;margin:24px 0 10px;color:var(--accent)}
+    .content p{margin:0 0 14px;line-height:1.7;color:var(--text);text-align:justify;}
+    .content ul{margin:0 0 14px 1.5rem;line-height:1.7;text-align:justify;}
+    .content li{margin-bottom:8px;}
+    .content code{font-family:var(--mono);background:var(--paper-light);border:1px solid rgba(148,163,184,.25);padding:.15rem .4rem;border-radius:6px;color:var(--accent);font-size:0.9em;}
 
     figure{margin:0}
-    .imgwrap{display:block;overflow:hidden;border-radius:12px;border:1px solid rgba(148,163,184,.25)}
-    .imgwrap img{display:block;width:100%;height:auto}
-    figcaption{margin-top:8px;color:var(--muted);font-size:14px}
+    .imgwrap{display:block;overflow:hidden;border-radius:8px;border:1px solid rgba(148,163,184,.25)}
+    .imgwrap img, .imgwrap video{display:block;width:100%;height:auto}
+    figcaption{margin-top:10px;color:var(--muted);font-size:14px;text-align:center;font-style:italic;}
 
-    @media (max-width:860px){ .cell{grid-template-columns:72px 1fr} }
+    @media (max-width:860px){ .cell{grid-template-columns:72px 1fr} .content{padding:16px} }
   </style>
 </head>
 <body>
@@ -72,150 +69,159 @@
     <div class="top">
       <span class="dot" aria-hidden="true"></span>
       <div class="title">Automated Invoice Processing & Accounting Integrator</div>
-      <div class="actions">
-        <!-- <a class="btn" href="#top">Ugrás a tetejére</a> -->
-        <!-- <a class="btn" href="#beillesztesi-utmutato">Beillesztési útmutató</a> -->
-      </div>
     </div>
   </header>
 
   <main class="container">
     <div class="notebook">
-      <a id="top"></a>
 
-      <!-- ======= SZÖVEGES és KÉP CELLÁK – a Word dokumentum sorrendjében töltsd ki ======= -->
-
-      <!-- CELL 1: CÍM/ABSZTRAKT -->
       <section class="cell">
         <div class="gutter">
           <div class="prompt">In [1]:</div>
           <div class="label">Text</div>
         </div>
         <div class="content">
-          <h1 id="attekintes">Overview - Problem Statement</h1>
-          <p style="text-align: justify;"><em>Processing monthly enterprise telecommunication invoices can be a labor-intensive and error-prone task, especially when dealing with dozens or hundreds of mobile lines. Telekom invoices are typically provided in PDF format, containing a dense mix of service fees, usage charges, and various VAT rates (e.g., 27% and 5%).</em></p>
-          <p style="text-align: justify;"><em>Before this project, the manual data entry and cross-checking of a single monthly invoice took approximately 2 hours of focused administrative work. This manual process was not only slow but carried a high risk of human error. The goal was to eliminate this bottleneck by creating a script that performs the same task with 100% accuracy in a fraction of the time.</em></p>
+          <h1>Problem Statement & Vision</h1>
+
+          <h2>The Challenge: Dense Enterprise Telecom Invoices</h2>
+          <p>Processing monthly enterprise telecommunication invoices is a labor-intensive and error-prone task, especially across dozens or hundreds of mobile lines. Telekom invoices are delivered as multi-page <code>PDF</code> documents combining service fees, usage charges, and multiple VAT tiers (such as <code>27%</code> and <code>5%</code>).</p>
+
+          <h2>The Bottleneck: Slow & Risk-Prone Manual Processing</h2>
+          <p>Prior to this project, manually transcribing and cross-checking a single monthly invoice consumed roughly <strong>2 hours</strong> of focused administrative work while carrying a constant risk of typing or calculation mistakes.</p>
+
+          <h2>The Goal: Instant, 100% Accurate Automation</h2>
+          <p>The objective was to eliminate this recurring bottleneck by building a deterministic extraction and accounting-mapping tool capable of producing an audit-ready Excel report with <strong>100% accuracy</strong> in under a second.</p>
         </div>
       </section>
 
-      <!-- CELL 2: FOLYAMAT / MÓDSZER -->
       <section class="cell">
         <div class="gutter">
           <div class="prompt">In [2]:</div>
           <div class="label">Text</div>
         </div>
         <div class="content">
-          <h2 id="fejlesztes">Development process</h2>
-          <p style="text-align: justify;"><em>The development focused on high-speed data extraction and automated categorization. I implemented a robust PDF parsing layer using the PyMuPDF (fitz) library to access the digital text layer directly.</em></p>
-          <p style="text-align: justify;"><em>As shown in the attached invoice image, a major technical hurdle was the significant text fragmentation within the PDF. These broken text segments caused initial challenges during the extraction process, requiring a sophisticated state-machine parser and complex string-cleaning logic to ensure data integrity.</em></p>
+          <h1>PDF Extraction & State-Machine Parsing</h1>
+
+          <h2>Direct Digital Text Access with PyMuPDF</h2>
+          <p>Development focused on high-speed extraction and automated categorization. To read the invoice content without fragile OCR overhead, I implemented a PDF parsing layer using <code>PyMuPDF</code> (<code>fitz</code>) to access the digital text layer directly.</p>
+
+          <h2>Overcoming Severe Text Fragmentation</h2>
+          <p>A major technical obstacle was the heavy text fragmentation embedded inside the PDF layout. Split lines and broken token blocks initially disrupted naive parsing, requiring a custom <strong>state-machine parser</strong> paired with strict string-cleaning logic to preserve complete data integrity.</p>
         </div>
       </section>
 
-      <!-- CELL 3: KÉP -->
       <section class="cell">
-        <!-- <h2 id="validacio">Steps</h2> -->
         <div class="gutter">
-          <div class="prompt">In [3]:</div>
-          <div class="label">Image</div>
+          <div class="prompt">Out [1]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
         </div>
         <div class="content">
           <figure>
             <div class="imgwrap">
-              <img src="github_telekom_szamla.png" alt="Text fragmentation within the PDF" />
+              <img src="github_telekom_szamla.png" alt="Text fragmentation within the raw Telekom PDF invoice" />
             </div>
-            <figcaption style="text-align: center;"><em>Text fragmentation within the PDF</em></figcaption>
+            <figcaption>Figure 1: Example of text fragmentation within the raw Telekom PDF invoice structure.</figcaption>
           </figure>
         </div>
       </section>
 
-      <!-- CELL 4: FOLYAMAT / MÓDSZER -->
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">In [3]:</div>
+          <div class="label">Text</div>
+        </div>
+        <div class="content">
+          <h1>Normalization, TESZOR Mapping & Reconciliation</h1>
+
+          <h2>Unifying Heterogeneous Service Types</h2>
+          <p>Beyond raw text extraction, enterprise invoices contain varying layouts for different service categories: standard mobile phone subscriptions, dedicated <code>M2M</code> data cards, and add-on services such as mobile parking fees. I built a unified normalization layer that transforms all of these structures into one consistent tabular dataset.</p>
+
+          <h2>Automated TESZOR Categorization & Built-in Verification</h2>
+          <p>Using Regular Expressions (<code>Regex</code>) and <code>Pandas</code>, the pipeline automatically classifies every line item into its corresponding accounting <code>TESZOR</code> code:</p>
+          <ul>
+            <li><strong>Automated accounting logic:</strong> Maps mixed telecom line items and VAT categories directly into structured accounting fields.</li>
+            <li><strong>Instant cover-page cross-check:</strong> Appends a consolidated summary section to the bottom of the generated Excel report so finance colleagues can verify every total against the invoice cover page in seconds.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [2]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="github_telekom_szamla_osszesito.png" alt="Summary on the invoice cover page used for reconciliation" />
+            </div>
+            <figcaption>Figure 2: Invoice cover page summary used to cross-check the automatically extracted totals.</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section class="cell">
         <div class="gutter">
           <div class="prompt">In [4]:</div>
           <div class="label">Text</div>
         </div>
         <div class="content">
-          <h2 id="fejlesztes">Development process</h2>
-          <p style="text-align: justify;"><em>Beyond the technical extraction, the invoice presented diverse data structures for different types of services: standard mobile phone numbers, dedicated data cards (M2M), and additional services like mobile parking fees. I designed a unified data extraction framework capable of identifying and normalizing these varied structures into a consistent, structured dataset. By using Regular Expressions (Regex) and Pandas, the system automatically maps each item to its respective TESZOR code, automating a complex accounting workflow that was previously handled manually.</em></p>
-          <p style="text-align: justify;"><em>Finally, the script generates a comprehensive summary at the bottom of the Excel report, enabling colleagues to simply cross-check the final figures against the summary on the invoice's cover page, thus fully automating a complex accounting workflow that was previously handled manually.</em></p>
+          <h1>Results & Business Impact</h1>
+
+          <h2>9,000× Processing Speedup</h2>
+          <p>Deploying <code>telekom_szamlafeldolgozo.py</code> transformed a repetitive monthly chore into a near-instantaneous workflow. Whereas manual entry previously required roughly <strong>120 minutes</strong> per invoice, the automated pipeline finishes the entire extraction, mapping, and reporting sequence in approximately <strong>0.8 seconds</strong>—an efficiency gain of roughly <strong>9,000×</strong>.</p>
+
+          <h2>Eliminating Human Error</h2>
+          <p>Removing manual transcription eliminated typing mistakes and calculation oversights, ensuring dependable financial records and letting colleagues begin reviewing and analyzing invoice data the moment it arrives.</p>
         </div>
       </section>
 
-      <!-- CELL 5: KÉP -->
       <section class="cell">
-        <!-- <h2 id="validacio">Steps</h2> -->
+        <div class="gutter">
+          <div class="prompt">Out [3]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="github_excel.png" alt="Generated Excel accounting report" />
+            </div>
+            <figcaption>Figure 3: Automatically generated Excel report ready for immediate financial review and reconciliation.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
         <div class="gutter">
           <div class="prompt">In [5]:</div>
-          <div class="label">Image</div>
-        </div>
-        <div class="content">
-          <figure>
-            <div class="imgwrap">
-              <img src="github_telekom_szamla_osszesito.png" alt="Summary on the invoice's cover page" />
-            </div>
-            <figcaption style="text-align: center;"><em>Summary to cross-check</em></figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- CELL 6: FOLYAMAT / MÓDSZER -->
-      <section class="cell">
-        <div class="gutter">
-          <div class="prompt">In [6]:</div>
           <div class="label">Text</div>
         </div>
         <div class="content">
-          <h2 id="fejlesztes">Results & Impact</h2>
-          <p style="text-align: justify;"><em>The implementation of the telekom_szamlafeldolgozo.py script resulted in a massive efficiency gain, transforming a once-tedious administrative burden into a near-instantaneous process. While the manual processing of a single invoice previously required roughly 120 minutes of focused labor, the automated script completes the entire task in approximately 0.8 seconds. This represents an efficiency increase of roughly 9,000 times, while simultaneously eliminating the possibility of human typing errors or calculation oversights, ensuring perfect data reliability for the finance department.</em></p>
-          <p style="text-align: justify;"><em>The following figure displays the generated report, which enables colleagues to start evaluating and analyzing the invoice data immediately upon its arrival, significantly accelerating the internal financial workflow.</em></p>
+          <h1>Web Interface & Self-Service Deployment</h1>
+
+          <h2>Removing the Local-Script Bottleneck with Streamlit</h2>
+          <p>To make the solution accessible beyond technical users and eliminate the need for colleagues to request script runs each month, I built and deployed a clean web interface using <code>Streamlit</code>.</p>
+
+          <h2>Browser-Based End-to-End Workflow</h2>
+          <p>Hosted online as a self-service tool, the interface allows any authorized colleague to upload a monthly <code>PDF</code> invoice directly in the browser and immediately download the reconciled <code>Excel</code> report—saving ongoing time for both IT and Finance.</p>
         </div>
       </section>
 
-      <!-- CELL 7: KÉP -->
       <section class="cell">
         <div class="gutter">
-          <div class="prompt">In [7]:</div>
-          <div class="label">Image</div>
-        </div>
-        <div class="content">
-          <figure>
-            <div class="imgwrap">
-              <img src="github_excel.png" alt="Generated report" />
-            </div>
-            <figcaption style="text-align: center;"><em>Generated report</em></figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- CELL 8: FEJLESZTÉS -->
-      <section class="cell">
-        <div class="gutter">
-          <div class="prompt">In [8]:</div>
-          <div class="label">Text</div>
-        </div>
-        <div class="content">
-          <h2 id="streamlit-deployment">Web Interface & Deployment</h2>
-          <p style="text-align: justify;"><em>To make this tool accessible to a broader audience and completely eliminate the bottleneck of running scripts locally, I developed and deployed a web interface using <strong>Streamlit</strong>.</em></p>
-          <p style="text-align: justify;"><em>Previously, colleagues had to request my assistance to process their monthly invoices. Now, the application is hosted online, providing a simple, user-friendly, self-service platform. Anyone can simply upload the PDF invoice through their browser and instantly download the processed Excel report. This not only democratizes access to the tool but also saves even more time for the IT and Finance departments by completely automating the pipeline from end to user.</em></p>
-        </div>
-      </section>
-
-      <!-- CELL 9: KÉP -->
-      <section class="cell">
-        <div class="gutter">
-          <div class="prompt">In [9]:</div>
-          <div class="label">Image</div>
+          <div class="prompt">Out [4]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
         </div>
         <div class="content">
           <figure>
             <div class="imgwrap">
               <img src="szamlafeldolgozo_streamlit.png" alt="Streamlit Web Interface for Automated Invoice Processing" />
             </div>
-            <figcaption style="text-align: center;"><em>The Streamlit web interface</em></figcaption>
+            <figcaption>Figure 4: Self-service Streamlit web interface for browser-based PDF upload and Excel export.</figcaption>
           </figure>
         </div>
       </section>
-      
+
     </div>
   </main>
 </body>
